@@ -66,11 +66,11 @@ window.SITE = {
 
   // Sections of the deck, in the order they appear in the cover contents and the closing list. Every entry
   // below carries `section: '<key>'` (entries without one belong to the first section). `label` is the
-  // heading, `badge` the short tag shown on the slides of the later sections. A section with `divider`
+  // heading, `note` an optional remark shown after it on the cover, `badge` the short tag shown on the slides of the later sections. A section with `divider`
   // gets its own chapter slide (title + intro + its contents) before its first entry; the research part
   // has none because the cover opens it. The cover heading of such a section jumps to that slide.
   sections: {
-    research: { label: 'Research' },
+    research: { label: 'Research', note: 'All first-author work' },
     project: {
       label: 'Projects', badge: 'Project',
       divider: {

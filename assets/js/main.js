@@ -105,7 +105,7 @@
     const keys = Object.keys(def);
     const of = (p) => (p && p.section && def[p.section] ? p.section : keys[0]);
     const groups = keys.map((k) => ({
-      key: k, label: (def[k] && def[k].label) || k, badge: (def[k] && (def[k].badge || def[k].label)) || k,
+      key: k, label: (def[k] && def[k].label) || k, note: (def[k] && def[k].note) || '', badge: (def[k] && (def[k].badge || def[k].label)) || k,
       divider: def[k] && def[k].divider ? (typeof def[k].divider === 'object' ? def[k].divider : {}) : null,   // chapter slide before the section
       slideId: 'section-' + k, items: [],
     }));
@@ -269,9 +269,11 @@
     const h = SITE.hero || {};
     // with several sections the list is split under small headings (Research / Projects); a heading whose
     // section has a chapter slide jumps to that slide
+    // `note` (optional) follows the label as a filled badge, e.g. "Research [★ All first-author work]"
+    const label = (g) => esc(g.label) + (g.note ? ' <span class="toc-note">\u2605 ' + esc(g.note) + '</span>' : '');
     const heading = (g) => (g.divider
-      ? '<button type="button" class="toc-section" data-goto="' + esc(g.slideId) + '">' + esc(g.label) + '</button>'
-      : '<p class="toc-section">' + esc(g.label) + '</p>');
+      ? '<button type="button" class="toc-section" data-goto="' + esc(g.slideId) + '">' + label(g) + '</button>'
+      : '<p class="toc-section">' + label(g) + '</p>');
     const items = SECTIONS.multiple
       ? SECTIONS.groups.map((g) => heading(g) + g.items.map(tocItem).join('')).join('')
       : SECTIONS.order.map(tocItem).join('');

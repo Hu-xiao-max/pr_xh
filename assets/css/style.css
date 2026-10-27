@@ -148,6 +148,11 @@ kbd {
   font-size: clamp(.64rem, .74vw, .76rem); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); font-weight: 600;
 }
 .toc-section:first-child { margin-top: 0; }
+.toc-note {
+  display: inline-block; margin-left: .55em; padding: .22em .7em; border-radius: 999px; vertical-align: .05em;
+  background: var(--accent); color: #fff; font-weight: 700; letter-spacing: .08em; font-size: 1.05em; line-height: 1.3;
+  box-shadow: 0 2px 8px -2px rgba(36, 87, 214, .45);
+}
 button.toc-section { border: 0; background: none; text-align: left; cursor: pointer; font-family: inherit; line-height: 1.5; }
 button.toc-section:hover { text-decoration: underline; text-underline-offset: .2em; }
 /* 8 or more rows: tighter rows (main.js adds .toc-dense) so the cover still fits a 1280x720 projector;
