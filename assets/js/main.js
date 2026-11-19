@@ -269,11 +269,13 @@
     const h = SITE.hero || {};
     // with several sections the list is split under small headings (Research / Projects); a heading whose
     // section has a chapter slide jumps to that slide
-    // `note` (optional) follows the label as a filled badge, e.g. "Research [★ All first-author work]"
-    const label = (g) => esc(g.label) + (g.note ? ' <span class="toc-note">\u2605 ' + esc(g.note) + '</span>' : '');
+    // a section with a `note` (optional) gets a full-width banner as its heading, e.g. "Research | [★ All first-author work]"
+    const label = (g) => '<span class="toc-label">' + esc(g.label) + '</span>' +
+      (g.note ? '<span class="toc-note"><span class="toc-star" aria-hidden="true">\u2605</span>' + esc(g.note) + '</span>' : '');
+    const cls = (g) => 'toc-section' + (g.note ? ' has-note' : '');
     const heading = (g) => (g.divider
-      ? '<button type="button" class="toc-section" data-goto="' + esc(g.slideId) + '">' + label(g) + '</button>'
-      : '<p class="toc-section">' + label(g) + '</p>');
+      ? '<button type="button" class="' + cls(g) + '" data-goto="' + esc(g.slideId) + '">' + label(g) + '</button>'
+      : '<p class="' + cls(g) + '">' + label(g) + '</p>');
     const items = SECTIONS.multiple
       ? SECTIONS.groups.map((g) => heading(g) + g.items.map(tocItem).join('')).join('')
       : SECTIONS.order.map(tocItem).join('');

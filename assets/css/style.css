@@ -148,11 +148,21 @@ kbd {
   font-size: clamp(.64rem, .74vw, .76rem); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); font-weight: 600;
 }
 .toc-section:first-child { margin-top: 0; }
-.toc-note {
-  display: inline-block; margin-left: .55em; padding: .22em .7em; border-radius: 999px; vertical-align: .05em;
-  background: var(--accent); color: #fff; font-weight: 700; letter-spacing: .08em; font-size: 1.05em; line-height: 1.3;
-  box-shadow: 0 2px 8px -2px rgba(36, 87, 214, .45);
+/* a section with a remark (`note`, e.g. "All first-author work"): its heading becomes a filled banner across
+   the whole contents column — small section label, a hairline, then the remark as the headline of the list */
+.toc-section.has-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: .1rem clamp(.7rem, 1.1vw, 1.15rem);
+  margin-bottom: clamp(.1rem, .25vw, .3rem); padding: clamp(.55rem, .8vw, .85rem) clamp(.85rem, 1.25vw, 1.3rem);
+  border-radius: 12px; color: rgba(255, 255, 255, .85);
+  background: linear-gradient(100deg, var(--accent) 0%, var(--accent) 40%, #6a45e6 100%);
+  box-shadow: 0 12px 26px -14px rgba(36, 87, 214, .75);
 }
+.toc-section.has-note .toc-label { padding-right: clamp(.7rem, 1.1vw, 1.15rem); border-right: 1px solid rgba(255, 255, 255, .38); line-height: 2.2; }
+.toc-note {
+  flex: none; display: inline-flex; align-items: center; gap: .42em; color: #fff; font-weight: 700;
+  font-size: clamp(1.12rem, 2vw, 2.2rem); line-height: 1.15; letter-spacing: -.005em; text-transform: none; white-space: nowrap;
+}
+.toc-star { color: #ffd666; font-size: .92em; }
 button.toc-section { border: 0; background: none; text-align: left; cursor: pointer; font-family: inherit; line-height: 1.5; }
 button.toc-section:hover { text-decoration: underline; text-underline-offset: .2em; }
 /* 8 or more rows: tighter rows (main.js adds .toc-dense) so the cover still fits a 1280x720 projector;
