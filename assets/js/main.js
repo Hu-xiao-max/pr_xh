@@ -14,14 +14,16 @@
      A abstract of the current paper, B its BibTeX, G its images enlarged, V play/pause its first video, ? help.
    • URL hash (#/paper-id) deep-links to a slide.
    • Videos: created with preload="none" and no src. An IntersectionObserver
-     attaches src/poster when a slide is next to the current one, autoplays
-     muted loops when the slide is on screen (≥25 % visible) and pauses them as
-     soon as the slide leaves. Long overview videos keep native controls and
-     only play on request.
-   • YouTube embeds (media entries with kind: 'youtube' + the video id): the slide shows the video's
-     thumbnail with a play button; the player iframe is created on click, opened large by the ⤢ button
-     and removed again as soon as the slide leaves. Nothing from YouTube loads before the click except
-     the thumbnail, attached like the posters when the slide is next to the current one.
+     attaches src/poster when a slide is next to the current one, starts every
+     video of the current slide muted once it is on screen (≥25 % visible) and
+     pauses it as soon as the slide leaves. Short clips loop; a long overview video
+     plays once, with native controls, and stays paused if the viewer pauses it.
+     `autoplay: false` on a media entry keeps that video waiting for a click.
+   • YouTube embeds (media entries with kind: 'youtube' + the video id): the player iframe is created
+     when the slide is shown (muted, like every video that starts by itself) and removed again as soon
+     as the slide leaves; until then the frame shows the video's thumbnail with a play button, attached
+     like the posters when the slide is next to the current one. With `autoplay: false`, or when the
+     page is opened from disk, the player only loads on click (with sound); ⤢ opens it large.
    Vanilla JS, no dependencies, no build step.
    ============================================================================= */
 (function () {
@@ -145,6 +147,7 @@
       '<button class="vplay" type="button" aria-label="Play video" data-play>' + ICONS.play + '</button>',
     ].join('');
     return '<div class="vframe is-embed is-overview" style="--ar:' + (w / h).toFixed(4) + '" title="' + esc(stripTags(v.caption)) + '"' +
+      (AUTOPLAY_OK && !EMBEDS_BLOCKED && v.autoplay !== false ? ' data-autoplay' : '') +
       ' data-embed="' + esc(ytEmbedSrc(v)) + '" data-embed-title="' + esc(v.label || 'Video') + '" data-watch="' + esc(ytWatchUrl(v)) + '">' +
       '<button class="embed-poster" type="button" aria-label="' + esc(v.alt || v.label || 'Play video') + '" data-play>' +
         '<img data-poster="' + esc(ytPoster(v)) + '" alt="" decoding="async" width="' + w + '" height="' + h + '"></button>' +
@@ -156,11 +159,12 @@
     if (v.kind === 'youtube') return embedFrameHTML(v);
     const w = v.w || 16, h = v.h || 9;
     const isLoop = v.kind !== 'overview';
+    const auto = AUTOPLAY_OK && v.autoplay !== false;         // starts by itself when its slide is shown
     const attrs = [
       'playsinline', 'preload="none"',
       isLoop ? 'muted loop' : 'controls',
-      (isLoop && !AUTOPLAY_OK) ? 'controls' : '',
-      (isLoop && AUTOPLAY_OK) ? 'data-autoplay' : '',
+      (isLoop && !auto) ? 'controls' : '',
+      auto ? 'data-autoplay' : '',
       'data-src="' + esc(v.src) + '"',
       v.poster ? 'data-poster="' + esc(v.poster) + '"' : '',
       'width="' + w + '" height="' + h + '"',
@@ -408,6 +412,7 @@
     if (inner) inner.scrollTop = 0;
     // Pre-attach src + poster on the neighbouring slides (no media bytes are fetched: preload="none").
     [i - 1, i + 1].forEach((k) => { if (deck.slides[k]) { $$('video[data-src]', deck.slides[k]).forEach(video.load); $$('.vframe.is-embed', deck.slides[k]).forEach(video.loadEmbedPoster); } });
+    video.enter(deck.slides[i]);
     if (!opts.silent) history.replaceState(null, '', '#/' + deck.ids[i]);
     document.title = (i === 0 ? '' : (deck.slides[i].getAttribute('aria-label') + ' · ')) + (SITE.pageTitle || 'Research Highlights');
   }
@@ -494,27 +499,28 @@
   }
 
   /* --------------------------------------------------------------- videos */
-  const video = { load: () => {}, pauseAll: () => {}, loadEmbedPoster: () => {}, playEmbed: () => {}, unloadEmbed: () => {} };
+  const video = { load: () => {}, enter: () => {}, pauseAll: () => {}, loadEmbedPoster: () => {}, playEmbed: () => {}, unloadEmbed: () => {} };
 
   function setupVideos() {
     const videos = $$('video[data-src]');
     const embeds = $$('.vframe.is-embed');
     const frameOf = (v) => v.closest('.vframe');
+    const onActiveSlide = (el) => { const s = el.closest('.slide'); return !!s && s.classList.contains('is-active'); };
     function load(v) {
       if (!v || v.dataset.loaded) return;
       v.dataset.loaded = '1';
       if (v.dataset.poster && !v.getAttribute('poster')) v.setAttribute('poster', v.dataset.poster);
       v.src = v.dataset.src;                     // preload="none" ⇒ nothing downloads until play()
     }
-    function pause(v) { if (!v.paused && !v.ended) v.pause(); }
-    // YouTube embeds: thumbnail now, player iframe on click, removed again when the slide leaves
+    function pause(v) { if (!v.paused && !v.ended) { v.dataset.byPage = '1'; v.pause(); } }   // byPage: not the viewer's own pause
+    // YouTube embeds: thumbnail first, then the player iframe (when the slide is shown, or on click), removed again when the slide leaves
     function loadEmbedPoster(f) {
       const img = f && $('img[data-poster]', f);
       if (!img || img.getAttribute('src')) return;
       img.addEventListener('error', () => { if (/maxresdefault/.test(img.src)) img.src = img.src.replace('maxresdefault', 'hqdefault'); }, { once: true });
       img.src = img.dataset.poster;
     }
-    function playEmbed(f) {
+    function playEmbed(f, muted) {
       if (!f || !f.dataset.embed || $('iframe', f) || $('.embed-note', f)) return;
       if (EMBEDS_BLOCKED) {
         const note = document.createElement('div');
@@ -526,19 +532,22 @@
         return;
       }
       const ifr = document.createElement('iframe');
-      ifr.src = f.dataset.embed; ifr.title = f.dataset.embedTitle || 'Video';
+      ifr.src = f.dataset.embed + (muted ? '&mute=1' : ''); ifr.title = f.dataset.embedTitle || 'Video';
       ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
       ifr.setAttribute('allowfullscreen', ''); ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       f.appendChild(ifr); f.classList.add('is-playing', 'has-played');
     }
     function unloadEmbed(f) { if (!f) return; $$('iframe, .embed-note', f).forEach((e) => e.remove()); f.classList.remove('is-playing', 'has-played'); }
+    // Start a video by itself: only on the slide being shown (not on slides the deck merely passes over),
+    // always muted (browsers refuse to start sound on their own), and not one the viewer has paused.
     function tryPlay(v) {
-      if (!v.hasAttribute('data-autoplay')) return;
+      if (!v.hasAttribute('data-autoplay') || v.dataset.held || !onActiveSlide(v)) return;
       load(v);
       v.muted = true;
       const pr = v.play();
       if (pr && typeof pr.catch === 'function') pr.catch(() => frameOf(v).classList.add('needs-tap'));
     }
+    function tryEmbed(f) { if (f.hasAttribute('data-autoplay') && onActiveSlide(f)) playEmbed(f, true); }
     function setMuted(v, muted) {
       v.muted = muted;
       const b = $('[data-sound]', v.parentElement);
@@ -548,6 +557,12 @@
       b.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
     }
     video.load = load;
+    // A slide has just become the current one: its videos may start again, including one the viewer had
+    // paused. Those already on screen start here; the rest start from the observer as they slide in.
+    video.enter = (slide) => {
+      $$('video[data-src]', slide).forEach((v) => { v.dataset.held = ''; if (v.dataset.inView) tryPlay(v); });
+      $$('.vframe.is-embed', slide).forEach((f) => { if (f.dataset.inView) tryEmbed(f); });
+    };
     video.pauseAll = () => { videos.forEach(pause); embeds.forEach(unloadEmbed); };
     video.loadEmbedPoster = loadEmbedPoster; video.playEmbed = playEmbed; video.unloadEmbed = unloadEmbed;
 
@@ -555,7 +570,14 @@
       const frame = frameOf(v);
       if (!v.hasAttribute('loop')) frame.classList.add('is-overview');
       v.addEventListener('playing', () => { frame.classList.add('is-playing', 'has-played'); frame.classList.remove('needs-tap'); });
-      v.addEventListener('pause', () => frame.classList.remove('is-playing'));
+      v.addEventListener('pause', () => {
+        frame.classList.remove('is-playing');
+        // An overview video the viewer paused, or that has played to its end, stays that way (also when
+        // the tab comes back) until its slide is shown again.
+        if (v.dataset.byPage) v.dataset.byPage = ''; else if (!v.loop) v.dataset.held = '1';
+      });
+      v.addEventListener('ended', () => { v.dataset.held = '1'; });
+      v.addEventListener('play', () => { v.dataset.held = ''; });
       v.addEventListener('error', () => { frame.classList.add('has-error'); frame.classList.remove('needs-tap'); });
     });
 
@@ -566,14 +588,13 @@
       entries.forEach((e) => { if (e.isIntersecting) { if (e.target.classList.contains('is-embed')) loadEmbedPoster(e.target); else load(e.target); near.unobserve(e.target); } });
     }, { rootMargin: '0px 100% 0px 100%' });
 
-    // 2) On screen: start autoplay loops; off screen: pause whatever is playing (embeds: remove the player).
+    // 2) On screen: start the videos of the current slide; off screen: pause whatever is playing (embeds: remove the player).
     const visible = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        const v = e.target;
-        if (v.classList.contains('is-embed')) { if (!e.isIntersecting) unloadEmbed(v); return; }
+        const v = e.target, embed = v.classList.contains('is-embed');
         v.dataset.inView = e.isIntersecting ? '1' : '';
-        if (!e.isIntersecting) { pause(v); return; }
-        if (e.intersectionRatio >= 0.25) tryPlay(v);
+        if (!e.isIntersecting) { if (embed) unloadEmbed(v); else pause(v); return; }
+        if (e.intersectionRatio >= 0.25) { if (embed) tryEmbed(v); else tryPlay(v); }
       });
     }, { threshold: [0, 0.25, 0.6] });
 
@@ -592,7 +613,7 @@
         if (frame && frame.classList.contains('is-embed')) { playEmbed(frame); return; }
         const v = $('video', frame || playBtn.parentElement);
         load(v);
-        if (v.hasAttribute('loop')) v.muted = true; else v.controls = true;
+        if (v.hasAttribute('loop')) v.muted = true; else { v.controls = true; v.muted = false; }   // started by hand: with sound
         const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
         return;
       }

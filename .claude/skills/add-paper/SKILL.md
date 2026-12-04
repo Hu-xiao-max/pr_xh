@@ -98,8 +98,9 @@ background) and `POSTER_AT`. Phone clips are often stored with non-square pixels
 `sample_aspect_ratio` ≠ 1:1, e.g. 480×480 with SAR 240:427 = a 480×854 portrait picture): the script
 rescales them to square pixels first, so look at frames **with** `scale=iw:ih/sar` (or `-vf
 "scale=iw*sar:ih"`) before choosing a crop, otherwise the picture looks squeezed and the crop is wrong. Decide `kind` per video: a narrated or long overview
-(≈ ≥ 60 s) is `main` (`kind: 'overview'`: native controls, never autoplays); short demos are
-`clips` (`kind: 'loop'`: muted autoplay while the slide is on screen). Replace the TODO labels
+(≈ ≥ 60 s) is `main` (`kind: 'overview'`: native controls, plays once); short demos are
+`clips` (`kind: 'loop'`: repeat while the slide is on screen). Both start by themselves, muted, when
+the slide is shown (`autoplay: false` on an entry makes it wait for a click). Replace the TODO labels
 (short, 1–3 words, shown on the video) and captions (one sentence, used as a tooltip). Keep
 `audio: true` only if the track is narration; ambient noise just gets an unmute button nobody
 wants. You cannot listen, so measure: compare `ffmpeg -i v.mp4 -af volumedetect -f null -` with

@@ -47,8 +47,11 @@ tools/test_page.mjs        headless-Chrome smoke test (navigation, lazy loading,
 | Play or pause the slide's main video | `V` |
 | Shortcut list | `?` |
 
-Short demo clips autoplay (muted) when their slide appears and pause when it leaves; the long
-overview videos have native controls and play on click or `V`. Every slide has a URL
+Every video starts by itself, muted, when its slide appears and pauses when it leaves: short demo
+clips loop, the long overview videos play once and have native controls (pause, seek, unmute; `V`
+also pauses), and a YouTube clip loads its player. A video you pause stays paused until you come
+back to the slide. `autoplay: false` on a video in `papers.js` makes it wait for a click instead.
+Every slide has a URL
 (`…/#/uniprototype`) you can share. *File → Print → Save as PDF* exports one slide per page.
 
 ## Preview locally
@@ -137,8 +140,9 @@ as for a paper — see `xiaowu` in papers.js.
 * Every `<video>` is created with `preload="none"` and **no `src`**; the source and poster
   are attached only for the current slide and its neighbours (IntersectionObserver with a
   horizontal margin of one slide).
-* Autoplay loops start when at least 25 % of the video is on screen and pause as soon as
-  the slide leaves (and when the tab is hidden).
+* The videos of the current slide start when at least 25 % of the video is on screen and pause
+  as soon as the slide leaves (and when the tab is hidden). Slides the deck only passes over on a
+  long jump start nothing.
 * `prefers-reduced-motion` and the browser's Data Saver disable autoplay (controls are shown instead).
 
 ## Test

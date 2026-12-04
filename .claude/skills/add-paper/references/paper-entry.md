@@ -63,8 +63,9 @@ material instead of a PDF. It uses the same entry shape with these differences (
 Videos from the web (e.g. the clips embedded on a profile page) are YouTube embeds, not files:
 `media.clips: [{ kind: 'youtube', id: 'UsixIrwb7So', label: 'Overview', w: 16, h: 9, duration: 58, caption: '…' }]`
 (get the duration with `yt-dlp --skip-download --dump-json <url>`; the thumbnail comes from i.ytimg.com).
-They take `video:N` cells like any clip; the player only loads when clicked, and only when the page is
-served over http(s) (from `file://` YouTube answers "error 153"; the frame then shows a note instead).
+They take `video:N` cells like any clip; the player loads and starts muted when the slide is shown
+(`autoplay: false` on the entry: only when clicked), and only when the page is served over http(s)
+(from `file://` YouTube answers "error 153"; the frame then keeps its thumbnail and a click shows a note instead).
 Put the project after the papers in the array; `SITE.sections.project.divider` holds the copy of the
 "Projects" chapter slide that precedes it. Source images go into a folder like `xiaowu/` as usual
 (convert AVIF/WebP with alpha through Pillow, not ffmpeg, which drops the alpha plane); note their origin

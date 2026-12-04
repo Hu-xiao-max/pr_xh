@@ -9,10 +9,12 @@
      behind it, `infoLabel` renames the Abstract button (e.g. 'Details'), `abstractLabel` / `highlightsLabel`
      the headings in that dialog, `links.project` + `links.extra` add link buttons, `thumb` sets the cover thumbnail.
    • `tags` are shown as keyword chips; `topics` are kept for optional filtering later.
-   • `media.main`  = long overview / narrated video → native controls, no autoplay.
-     `media.clips` = short demo loops → muted autoplay while the slide is on screen.
+   • Every video starts by itself, muted, when its slide is shown and pauses when the slide leaves.
+     `media.main`  = long overview / narrated video → plays once, with native controls (unmute there).
+     `media.clips` = short demo loops → repeat while the slide is on screen.
      A YouTube video is `{ kind: 'youtube', id: '<video id>', label, duration, caption }` in either place:
-     the slide shows its thumbnail with a play button, the player loads on click (⤢ opens it large).
+     its player loads and starts (muted) when the slide is shown; before that the frame shows the thumbnail.
+     `autoplay: false` on any of them keeps that video waiting for a click on its play button.
      `w`/`h` are the encoded pixel size (keeps the layout stable before loading),
      `duration` in seconds, `audio: true` adds an unmute button to a loop.
    • `points`  = the 2–3 bullets shown on the slide; `tldr`/`highlights` only appear in the Abstract dialog.
@@ -86,6 +88,196 @@ window.SITE = {
 };
 
 window.PAPERS = [
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'object-spin',
+    shortTitle: 'Where to Start a Dynamic Skill',
+    navTitle: 'Object Spinning',
+    title: 'Where to Start a Dynamic Skill: Learning Object Spinning from Contact Transitions',
+    venue: 'ICRA 2027',
+    venueFull: 'Submitted to the 2027 IEEE International Conference on Robotics and Automation (ICRA) — under double-blind review',
+    year: 2027,
+    status: { key: 'review', label: 'Under review' },
+    authors: [],   // TODO: add the author list once the review period allows it
+    authorsNote: 'Author list withheld during double-blind review',
+    topics: ['Dexterous Manipulation', 'Reinforcement Learning', 'Real Robot'],
+    tags: ['In-hand manipulation', 'Pen spinning', 'Wrench-space analysis', 'Reset distributions', '22-DoF hand'],
+    tldr: 'Where a dynamic skill starts matters more than how stable the grasp is. Harvesting the moments when opposing fingertip contacts form during rotation, and using those “catches” as training resets, lifts pen-spinning sustain from 18% to 78% at equal budget — and the same closure certificate shapes rewards without any online wrench-hull construction.',
+    highlights: [
+      { value: '18% → 78%', label: 'mean simulated sustain with closure-event resets' },
+      { value: '8 objects', label: 'deployed on a 22-DoF Sharpa Wave hand' },
+      { value: '29%', label: 'of steps have fingertip force closure — closure is intermittent' },
+    ],
+    abstract: 'Learning dynamic in-hand skills requires initial grasps that allow motion to develop. Wrench-space analysis of pen spinning shows that closure is intermittent and initial static margins poorly predict sustained motion. We propose closure-event grasp discovery, which selects training starts when opposing fingertip contacts form during rotation. An angle-space certificate detects these transitions; persistence and future-survival checks retain configurations for zero-velocity resets of a fresh policy. The same certificate provides lightweight, rotation-gated reward shaping without online wrench-hull construction. On the original grasp cache, event-trained pen policies increase mean simulation sustain from 18% to 78% at equal second-stage training budget. Comparisons with matched non-event states and alternative initialization strategies support the value of contact-transition selection. The benefit persists without second-stage shaping, and useful resets can be recovered even from a poorly performing source. Object-specific training on ten simulated objects and deployment on eight physical objects further evaluate the shaping pipeline. These results identify contact timing as a useful principle for choosing where to begin learning dynamic manipulation.',
+    links: {
+      pdf: 'wrench_spin/ICRA27_6150_MS.pdf',
+      arxiv: '',    // TODO
+      code: '',     // TODO (paper: "analysis tools, caches and logs will be released")
+    },
+    bibtex: `@misc{anonymous2027wheretostart,
+  title  = {Where to Start a Dynamic Skill: Learning Object Spinning from Contact Transitions},
+  author = {Anonymous},
+  year   = {2026},
+  note   = {Under review at the 2027 IEEE International Conference on Robotics and Automation (ICRA)}
+}`,
+    // 2–3 bullet points shown on the slide (the TL;DR and key numbers stay in the Abstract dialog)
+    points: [
+      'Start learning where opposing fingertip contacts form (closure events), not at statically stable grasps',
+      'One angle-space closure certificate gives both the training resets and rotation-gated reward shaping',
+      'Pen-spinning sustain 18% → 78%; eight physical objects on a 22-DoF Sharpa Wave hand',
+    ],
+    // images on the slide, in order (only the images from the paper folder, web-sized by tools/optimize_images.py).
+    // Long side <= 900 px -> shown beside the bullet points; larger -> on the board next to the videos. Click = enlarge.
+    gallery: [
+      { src: 'assets/images/object-spin-overview.jpg', w: 1600, h: 527 },   // wrench_spin/overview.png
+      { src: 'assets/images/object-spin-wrench-pipeline.jpg', w: 841, h: 776 },   // wrench_spin/wrench_pipeline.png
+    ],
+    // Layout: text band on top; below it the wide overview with the video under it (left) and the
+    // wrench-space figure spanning both rows (right).
+    layout: { mode: 'stack', board: { cols: '2fr 1fr', rows: 2, cells: [{ item: 'img:0' }, { item: 'img:1', rowSpan: 2 }, { item: 'video:0' }] } },
+    media: {
+      main: {
+        kind: 'overview',
+        label: 'Overview video',
+        src: 'assets/videos_web/object-spin-icra27-6150-vi-i.mp4',
+        poster: 'assets/posters/object-spin-icra27-6150-vi-i.jpg',
+        w: 1280, h: 720, duration: 172,
+        caption: '<b>Overview video (2:52).</b> Closure-event grasp discovery step by step — recognise an opposing fingertip pair, keep the configuration, restart learning — the simulation evidence (18% → 78% sustain, matched-state controls) and the 22-DoF hand spinning eight physical objects.',
+      },
+    },
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'cloth-unfold',
+    shortTitle: 'From Contact to Action',
+    navTitle: 'Cloth Unfolding',
+    title: 'From Contact to Action: Fold-Contact Affordances for Cloth Unfolding',
+    venue: 'ICLR 2027',
+    venueFull: 'Under review as a conference paper at ICLR 2027 (double-blind)',
+    year: 2027,
+    status: { key: 'review', label: 'Under review' },
+    authors: [],   // TODO: add the author list once the review period allows it
+    authorsNote: 'Author list withheld during double-blind review',
+    topics: ['Deformable Objects', 'Reinforcement Learning', 'Real Robot'],
+    tags: ['Cloth manipulation', 'Dual-arm', 'Transparent table', 'Affordances', 'Contextual bandit'],
+    tldr: 'The overhead silhouette lies; the table underneath tells the truth. Looking up through a transparent table exposes where a garment is actually supported, and turning those fold–contact cues into affordance maps and grasp priors cuts the folded area by 82% relative to raw dual-view pixels.',
+    highlights: [
+      { value: '−82.2%', label: 'folded area vs. raw dual masks (fast screen)' },
+      { value: '0.840', label: 'within-panel geometry score, best of 21 residual-prior variants' },
+      { value: '2 views', label: 'top segmentation mask + bottom contact mask' },
+    ],
+    abstract: 'Manipulation depends on physical relationships that visible shape alone can leave ambiguous. Cloth unfolding makes this problem concrete: the same overhead silhouette can conceal different arrangements of folds and support. We study how complementary sensing can expose support cues and make them useful for action. A transparent-table dual-arm setup pairs a top segmentation mask with a bottom contact mask. We derive fold residual, contact overlap, fold-contact frontier, and silhouette-edge maps for an attention encoder and a residual action prior. An online linear, contextual-bandit-style scorer adapts the prior’s target ranking from reward, self-supervised unfolding progress, or their mixture. In the long-horizon comparison, raw dual-view pixels improve flatness over a top-only policy; affordance channels reduce folded area by 82.2% relative to raw dual masks in a fast screen; and the reward-bandit bottom-view scorer performs best in the 21-run residual-prior ablation, with within-panel geometry score 0.840 ± 0.047. Additional randomized-state and physical evaluations extend these comparisons; calibration and illumination studies characterize the sensing requirements. These findings suggest a design principle for cloth unfolding: organize perception around support relationships and connect that representation to target selection through interaction feedback.',
+    links: {
+      pdf: 'unfold/iclr.pdf',
+      arxiv: '',    // TODO
+      code: '',     // TODO
+    },
+    bibtex: `@misc{anonymous2027contacttoaction,
+  title  = {From Contact to Action: Fold-Contact Affordances for Cloth Unfolding},
+  author = {Anonymous},
+  year   = {2026},
+  note   = {Under review as a conference paper at ICLR 2027}
+}`,
+    // 2–3 bullet points shown on the slide (the TL;DR and key numbers stay in the Abstract dialog)
+    points: [
+      'A transparent table pairs the top silhouette mask with a bottom contact mask that reveals support',
+      'Fold–contact affordance maps feed an attention encoder and a residual grasp prior',
+      '−82.2% folded area vs. raw dual masks; the bandit scorer is the best of 21 variants',
+    ],
+    // images on the slide, in order (only the images from the paper folder, web-sized by tools/optimize_images.py).
+    // Long side <= 900 px -> shown beside the bullet points; larger -> on the board next to the videos. Click = enlarge.
+    gallery: [
+      { src: 'assets/images/cloth-unfold-selected-record-metrics.jpg', w: 1240, h: 662 },   // unfold/selected_record_20260604_135237_metrics.png
+    ],
+    // Layout: text band on top; below it the result figure (left) and the overview video (right).
+    layout: { mode: 'stack', board: { cols: '1.3fr 1fr', rows: 1, cells: [{ item: 'img:0' }, { item: 'video:0' }] } },
+    media: {
+      main: {
+        kind: 'overview',
+        label: 'Overview video',
+        src: 'assets/videos_web/cloth-unfold-corlv7.mp4',
+        poster: 'assets/posters/cloth-unfold-corlv7.jpg',
+        w: 640, h: 480, duration: 177,
+        caption: '<b>Overview video (2:57).</b> Why the overhead silhouette is misleading, what the bottom view through the transparent table reveals, and dual-arm unfolding rollouts on shirts and cloths (×20).',
+      },
+    },
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'tactile-grasp',
+    shortTitle: 'Tactile RL for Stirring',   // display label, after the demo task (a stirrer in a cup); `title` / BibTeX keep the paper's own title
+    navTitle: 'Tactile Stirring',
+    title: 'Tactile-based Reinforcement Learning for Adaptive Grasping under Observation Uncertainties',
+    venue: 'ICRA 2025 Workshop',   // TODO: confirm workshop name
+    venueFull: 'Workshop paper, 2025 IEEE International Conference on Robotics and Automation (ICRA), Atlanta, GA, USA',
+    year: 2025,
+    status: { key: 'workshop', label: 'Workshop paper' },
+    authors: [
+      { name: 'Xiao Hu', affil: [1] },
+      { name: 'Yang Ye', affil: [1] },
+    ],
+    affiliations: ['Northeastern University, Boston, MA'],
+    topics: ['Grasping', 'Reinforcement Learning'],
+    tags: ['Tactile sensing', 'PPO', 'MuJoCo', 'Stirring', 'Construction robotics', 'Sim-to-real'],
+    tldr: 'When the camera cannot be trusted, let the fingers decide. A MuJoCo tactile simulator plus PPO yields a policy that re-adjusts its grasp posture from touch alone, so grasps stay stable even when the object-pose estimate is wrong — the situation construction robots face behind occlusions. Down-sampled tactile observations minimise the sim-to-real gap, demonstrated on a stirring task.',
+    highlights: [
+      { value: 'PPO', label: 'policy trained on simulated tactile feedback' },
+      { value: 'Down-sampled', label: 'tactile observations bridge sim and real sensors' },
+    ],
+    abstract: 'Robotic manipulation in industrial scenarios such as construction commonly faces uncertain observations in which the state of the manipulating object may not be accurately captured due to occlusions and partial observables. For example, object status estimation during pipe assembly, rebar installation, and electrical installation can be impacted by observation errors. Traditional vision-based grasping methods often struggle to ensure robust stability and adaptability. To address this challenge, this paper proposes a tactile simulator that enables a tactile-based adaptive grasping method to enhance grasping robustness. This approach leverages tactile feedback combined with the Proximal Policy Optimization (PPO) reinforcement learning algorithm to dynamically adjust the grasping posture, allowing adaptation to varying grasping conditions under inaccurate object state estimations. Simulation results demonstrate that the proposed method effectively adapts grasping postures, thereby improving the success rate and stability of grasping tasks.',
+    links: {
+      pdf: 'icra25/ICRA25.pdf',
+      arxiv: '',    // TODO
+      code: '',     // TODO
+    },
+    bibtex: `@inproceedings{hu2025tactile,
+  title     = {Tactile-based Reinforcement Learning for Adaptive Grasping under Observation Uncertainties},
+  author    = {Hu, Xiao and Ye, Yang},
+  booktitle = {IEEE International Conference on Robotics and Automation (ICRA) Workshops},
+  year      = {2025}
+}`,
+    // 2–3 bullet points shown on the slide (the TL;DR and key numbers stay in the Abstract dialog)
+    points: [
+      'Tactile-based RL for stirring, trained with PPO in a MuJoCo tactile simulator',
+      'Down-sampled tactile observations minimise the sim-to-real gap',
+      'The grasp adapts from touch alone, even when the object pose is misjudged',
+    ],
+    // images on the slide, in order (only the images from the paper folder, web-sized by tools/optimize_images.py).
+    // Long side <= 900 px -> shown beside the bullet points; larger -> on the board next to the videos. Click = enlarge.
+    gallery: [
+      { src: 'assets/images/tactile-grasp-ex2.jpg', w: 484, h: 137 },   // icra25/ex2.png
+      { src: 'assets/images/tactile-grasp-grasp-interaction.jpg', w: 762, h: 1016 },   // icra25/grasp_interaction.png
+    ],
+    // Layout: text band on top; below it the real-robot photos spanning two rows (left), the simulation
+    // strip across the top right and the two clips under it.
+    layout: { mode: 'stack', board: { cols: '1.1fr 1.45fr 1.45fr', rows: '1fr 1.5fr', cells: [{ item: 'img:1', rowSpan: 2 }, { item: 'img:0', span: 2 }, { item: 'video:0' }, { item: 'video:1' }] } },
+    media: {
+      title: 'Demos',
+      clips: [
+        {
+          kind: 'loop',
+          label: 'Sim vs. real',
+          audio: true,
+          src: 'assets/videos_web/tactile-grasp-v5.mp4',
+          poster: 'assets/posters/tactile-grasp-v5.jpg',
+          w: 1260, h: 720, duration: 19,
+          caption: '<b>Stirring, simulation vs. real.</b> Left: the MuJoCo tactile simulation of the gripper closing on a thin stirrer. Right: the tactile policy on the real gripper, stirring in a steel cup.',
+        },
+        {
+          kind: 'loop',
+          label: 'ABB YuMi',
+          audio: true,
+          src: 'assets/videos_web/tactile-grasp-abb-manipulation.mp4',
+          poster: 'assets/posters/tactile-grasp-abb-manipulation.jpg',
+          w: 720, h: 480, duration: 29,
+          caption: '<b>Stirring on an ABB YuMi.</b> The arm takes the stirrer from the rack, stirs in the steel cup and puts it back.',   // TODO: confirm task description
+        },
+      ],
+    },
+  },
 
   /* ------------------------------------------------------------------ */
   {
@@ -213,122 +405,6 @@ window.PAPERS = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'object-spin',
-    shortTitle: 'Where to Start a Dynamic Skill',
-    navTitle: 'Object Spinning',
-    title: 'Where to Start a Dynamic Skill: Learning Object Spinning from Contact Transitions',
-    venue: 'ICRA 2027',
-    venueFull: 'Submitted to the 2027 IEEE International Conference on Robotics and Automation (ICRA) — under double-blind review',
-    year: 2027,
-    status: { key: 'review', label: 'Under review' },
-    authors: [],   // TODO: add the author list once the review period allows it
-    authorsNote: 'Author list withheld during double-blind review',
-    topics: ['Dexterous Manipulation', 'Reinforcement Learning', 'Real Robot'],
-    tags: ['In-hand manipulation', 'Pen spinning', 'Wrench-space analysis', 'Reset distributions', '22-DoF hand'],
-    tldr: 'Where a dynamic skill starts matters more than how stable the grasp is. Harvesting the moments when opposing fingertip contacts form during rotation, and using those “catches” as training resets, lifts pen-spinning sustain from 18% to 78% at equal budget — and the same closure certificate shapes rewards without any online wrench-hull construction.',
-    highlights: [
-      { value: '18% → 78%', label: 'mean simulated sustain with closure-event resets' },
-      { value: '8 objects', label: 'deployed on a 22-DoF Sharpa Wave hand' },
-      { value: '29%', label: 'of steps have fingertip force closure — closure is intermittent' },
-    ],
-    abstract: 'Learning dynamic in-hand skills requires initial grasps that allow motion to develop. Wrench-space analysis of pen spinning shows that closure is intermittent and initial static margins poorly predict sustained motion. We propose closure-event grasp discovery, which selects training starts when opposing fingertip contacts form during rotation. An angle-space certificate detects these transitions; persistence and future-survival checks retain configurations for zero-velocity resets of a fresh policy. The same certificate provides lightweight, rotation-gated reward shaping without online wrench-hull construction. On the original grasp cache, event-trained pen policies increase mean simulation sustain from 18% to 78% at equal second-stage training budget. Comparisons with matched non-event states and alternative initialization strategies support the value of contact-transition selection. The benefit persists without second-stage shaping, and useful resets can be recovered even from a poorly performing source. Object-specific training on ten simulated objects and deployment on eight physical objects further evaluate the shaping pipeline. These results identify contact timing as a useful principle for choosing where to begin learning dynamic manipulation.',
-    links: {
-      pdf: 'wrench_spin/ICRA27_6150_MS.pdf',
-      arxiv: '',    // TODO
-      code: '',     // TODO (paper: "analysis tools, caches and logs will be released")
-    },
-    bibtex: `@misc{anonymous2027wheretostart,
-  title  = {Where to Start a Dynamic Skill: Learning Object Spinning from Contact Transitions},
-  author = {Anonymous},
-  year   = {2026},
-  note   = {Under review at the 2027 IEEE International Conference on Robotics and Automation (ICRA)}
-}`,
-    // 2–3 bullet points shown on the slide (the TL;DR and key numbers stay in the Abstract dialog)
-    points: [
-      'Start learning where opposing fingertip contacts form (closure events), not at statically stable grasps',
-      'One angle-space closure certificate gives both the training resets and rotation-gated reward shaping',
-      'Pen-spinning sustain 18% → 78%; eight physical objects on a 22-DoF Sharpa Wave hand',
-    ],
-    // images on the slide, in order (only the images from the paper folder, web-sized by tools/optimize_images.py).
-    // Long side <= 900 px -> shown beside the bullet points; larger -> on the board next to the videos. Click = enlarge.
-    gallery: [
-      { src: 'assets/images/object-spin-overview.jpg', w: 1600, h: 527 },   // wrench_spin/overview.png
-      { src: 'assets/images/object-spin-wrench-pipeline.jpg', w: 841, h: 776 },   // wrench_spin/wrench_pipeline.png
-    ],
-    // Layout: text band on top; below it the wide overview with the video under it (left) and the
-    // wrench-space figure spanning both rows (right).
-    layout: { mode: 'stack', board: { cols: '2fr 1fr', rows: 2, cells: [{ item: 'img:0' }, { item: 'img:1', rowSpan: 2 }, { item: 'video:0' }] } },
-    media: {
-      main: {
-        kind: 'overview',
-        label: 'Overview video',
-        src: 'assets/videos_web/object-spin-icra27-6150-vi-i.mp4',
-        poster: 'assets/posters/object-spin-icra27-6150-vi-i.jpg',
-        w: 1280, h: 720, duration: 172,
-        caption: '<b>Overview video (2:52).</b> Closure-event grasp discovery step by step — recognise an opposing fingertip pair, keep the configuration, restart learning — the simulation evidence (18% → 78% sustain, matched-state controls) and the 22-DoF hand spinning eight physical objects.',
-      },
-    },
-  },
-
-  /* ------------------------------------------------------------------ */
-  {
-    id: 'cloth-unfold',
-    shortTitle: 'From Contact to Action',
-    navTitle: 'Cloth Unfolding',
-    title: 'From Contact to Action: Fold-Contact Affordances for Cloth Unfolding',
-    venue: 'ICLR 2027',
-    venueFull: 'Under review as a conference paper at ICLR 2027 (double-blind)',
-    year: 2027,
-    status: { key: 'review', label: 'Under review' },
-    authors: [],   // TODO: add the author list once the review period allows it
-    authorsNote: 'Author list withheld during double-blind review',
-    topics: ['Deformable Objects', 'Reinforcement Learning', 'Real Robot'],
-    tags: ['Cloth manipulation', 'Dual-arm', 'Transparent table', 'Affordances', 'Contextual bandit'],
-    tldr: 'The overhead silhouette lies; the table underneath tells the truth. Looking up through a transparent table exposes where a garment is actually supported, and turning those fold–contact cues into affordance maps and grasp priors cuts the folded area by 82% relative to raw dual-view pixels.',
-    highlights: [
-      { value: '−82.2%', label: 'folded area vs. raw dual masks (fast screen)' },
-      { value: '0.840', label: 'within-panel geometry score, best of 21 residual-prior variants' },
-      { value: '2 views', label: 'top segmentation mask + bottom contact mask' },
-    ],
-    abstract: 'Manipulation depends on physical relationships that visible shape alone can leave ambiguous. Cloth unfolding makes this problem concrete: the same overhead silhouette can conceal different arrangements of folds and support. We study how complementary sensing can expose support cues and make them useful for action. A transparent-table dual-arm setup pairs a top segmentation mask with a bottom contact mask. We derive fold residual, contact overlap, fold-contact frontier, and silhouette-edge maps for an attention encoder and a residual action prior. An online linear, contextual-bandit-style scorer adapts the prior’s target ranking from reward, self-supervised unfolding progress, or their mixture. In the long-horizon comparison, raw dual-view pixels improve flatness over a top-only policy; affordance channels reduce folded area by 82.2% relative to raw dual masks in a fast screen; and the reward-bandit bottom-view scorer performs best in the 21-run residual-prior ablation, with within-panel geometry score 0.840 ± 0.047. Additional randomized-state and physical evaluations extend these comparisons; calibration and illumination studies characterize the sensing requirements. These findings suggest a design principle for cloth unfolding: organize perception around support relationships and connect that representation to target selection through interaction feedback.',
-    links: {
-      pdf: 'unfold/iclr.pdf',
-      arxiv: '',    // TODO
-      code: '',     // TODO
-    },
-    bibtex: `@misc{anonymous2027contacttoaction,
-  title  = {From Contact to Action: Fold-Contact Affordances for Cloth Unfolding},
-  author = {Anonymous},
-  year   = {2026},
-  note   = {Under review as a conference paper at ICLR 2027}
-}`,
-    // 2–3 bullet points shown on the slide (the TL;DR and key numbers stay in the Abstract dialog)
-    points: [
-      'A transparent table pairs the top silhouette mask with a bottom contact mask that reveals support',
-      'Fold–contact affordance maps feed an attention encoder and a residual grasp prior',
-      '−82.2% folded area vs. raw dual masks; the bandit scorer is the best of 21 variants',
-    ],
-    // images on the slide, in order (only the images from the paper folder, web-sized by tools/optimize_images.py).
-    // Long side <= 900 px -> shown beside the bullet points; larger -> on the board next to the videos. Click = enlarge.
-    gallery: [
-      { src: 'assets/images/cloth-unfold-selected-record-metrics.jpg', w: 1240, h: 662 },   // unfold/selected_record_20260604_135237_metrics.png
-    ],
-    // Layout: text band on top; below it the result figure (left) and the overview video (right).
-    layout: { mode: 'stack', board: { cols: '1.3fr 1fr', rows: 1, cells: [{ item: 'img:0' }, { item: 'video:0' }] } },
-    media: {
-      main: {
-        kind: 'overview',
-        label: 'Overview video',
-        src: 'assets/videos_web/cloth-unfold-corlv7.mp4',
-        poster: 'assets/posters/cloth-unfold-corlv7.jpg',
-        w: 640, h: 480, duration: 177,
-        caption: '<b>Overview video (2:57).</b> Why the overhead silhouette is misleading, what the bottom view through the transparent table reveals, and dual-arm unfolding rollouts on shirts and cloths (×20).',
-      },
-    },
-  },
-
-  /* ------------------------------------------------------------------ */
-  {
     id: 'physgrasp',
     shortTitle: 'Physics-Grounded Grasp Synthesis',
     navTitle: 'Physics Grasp',
@@ -397,80 +473,6 @@ window.PAPERS = [
           poster: 'assets/posters/physgrasp-v6.jpg',
           w: 720, h: 480, duration: 24,
           caption: '<b>Side-by-side on a cylindrical object</b> (left vs. right: before vs. after fine-tuning), followed by a grasp with an arm on a mobile base.',   // TODO: confirm which side is which
-        },
-      ],
-    },
-  },
-
-  /* ------------------------------------------------------------------ */
-  {
-    id: 'tactile-grasp',
-    shortTitle: 'Tactile RL for Adaptive Grasping',
-    navTitle: 'Tactile Grasping',
-    title: 'Tactile-based Reinforcement Learning for Adaptive Grasping under Observation Uncertainties',
-    venue: 'ICRA 2025 Workshop',   // TODO: confirm workshop name
-    venueFull: 'Workshop paper, 2025 IEEE International Conference on Robotics and Automation (ICRA), Atlanta, GA, USA',
-    year: 2025,
-    status: { key: 'workshop', label: 'Workshop paper' },
-    authors: [
-      { name: 'Xiao Hu', affil: [1] },
-      { name: 'Yang Ye', affil: [1] },
-    ],
-    affiliations: ['Northeastern University, Boston, MA'],
-    topics: ['Grasping', 'Reinforcement Learning'],
-    tags: ['Tactile sensing', 'PPO', 'MuJoCo', 'Construction robotics', 'Sim-to-real'],
-    tldr: 'When the camera cannot be trusted, let the fingers decide. A MuJoCo tactile simulator plus PPO yields a policy that re-adjusts its grasp posture from touch alone, so grasps stay stable even when the object-pose estimate is wrong — the situation construction robots face behind occlusions.',
-    highlights: [
-      { value: 'PPO', label: 'policy trained on simulated tactile feedback' },
-      { value: 'Down-sampled', label: 'tactile observations bridge sim and real sensors' },
-    ],
-    abstract: 'Robotic manipulation in industrial scenarios such as construction commonly faces uncertain observations in which the state of the manipulating object may not be accurately captured due to occlusions and partial observables. For example, object status estimation during pipe assembly, rebar installation, and electrical installation can be impacted by observation errors. Traditional vision-based grasping methods often struggle to ensure robust stability and adaptability. To address this challenge, this paper proposes a tactile simulator that enables a tactile-based adaptive grasping method to enhance grasping robustness. This approach leverages tactile feedback combined with the Proximal Policy Optimization (PPO) reinforcement learning algorithm to dynamically adjust the grasping posture, allowing adaptation to varying grasping conditions under inaccurate object state estimations. Simulation results demonstrate that the proposed method effectively adapts grasping postures, thereby improving the success rate and stability of grasping tasks.',
-    links: {
-      pdf: 'icra25/ICRA25.pdf',
-      arxiv: '',    // TODO
-      code: '',     // TODO
-    },
-    bibtex: `@inproceedings{hu2025tactile,
-  title     = {Tactile-based Reinforcement Learning for Adaptive Grasping under Observation Uncertainties},
-  author    = {Hu, Xiao and Ye, Yang},
-  booktitle = {IEEE International Conference on Robotics and Automation (ICRA) Workshops},
-  year      = {2025}
-}`,
-    // 2–3 bullet points shown on the slide (the TL;DR and key numbers stay in the Abstract dialog)
-    points: [
-      'A MuJoCo tactile simulator plus PPO: the grasp posture adapts from touch alone',
-      'Robust when the object-pose estimate is wrong (occlusions, partial views)',
-      'Down-sampled tactile observations bridge simulated and real sensors',
-    ],
-    // images on the slide, in order (only the images from the paper folder, web-sized by tools/optimize_images.py).
-    // Long side <= 900 px -> shown beside the bullet points; larger -> on the board next to the videos. Click = enlarge.
-    gallery: [
-      { src: 'assets/images/tactile-grasp-ex2.jpg', w: 484, h: 137 },   // icra25/ex2.png
-      { src: 'assets/images/tactile-grasp-grasp-interaction.jpg', w: 762, h: 1016 },   // icra25/grasp_interaction.png
-    ],
-    // Layout: text band on top; below it the real-robot photos spanning two rows (left), the simulation
-    // strip across the top right and the two clips under it.
-    layout: { mode: 'stack', board: { cols: '1.1fr 1.45fr 1.45fr', rows: '1fr 1.5fr', cells: [{ item: 'img:1', rowSpan: 2 }, { item: 'img:0', span: 2 }, { item: 'video:0' }, { item: 'video:1' }] } },
-    media: {
-      title: 'Demos',
-      clips: [
-        {
-          kind: 'loop',
-          label: 'Sim vs. real',
-          audio: true,
-          src: 'assets/videos_web/tactile-grasp-v5.mp4',
-          poster: 'assets/posters/tactile-grasp-v5.jpg',
-          w: 1260, h: 720, duration: 19,
-          caption: '<b>Simulation vs. real.</b> Left: the MuJoCo tactile simulation of the gripper closing on a thin stirrer. Right: the real gripper lifting the stirrer out of a steel cup.',
-        },
-        {
-          kind: 'loop',
-          label: 'ABB YuMi',
-          audio: true,
-          src: 'assets/videos_web/tactile-grasp-abb-manipulation.mp4',
-          poster: 'assets/posters/tactile-grasp-abb-manipulation.jpg',
-          w: 720, h: 480, duration: 29,
-          caption: '<b>Dual-arm demo on an ABB YuMi.</b> Grasping a thin rod and placing it into a frame.',   // TODO: confirm task description
         },
       ],
     },
@@ -607,8 +609,9 @@ window.PAPERS = [
     // Layout: text band on top; below it the two photos and, in the wide right column, the YouTube clip.
     layout: { mode: 'stack', board: { cols: '1fr 0.55fr 1.7fr', rows: 1, cells: [{ item: 'img:0' }, { item: 'img:1' }, { item: 'video:0' }] } },
     // Video: the first YouTube clip embedded on the robot's humanoid-robots.io profile (channel "JobToRob",
-    // not the lab's own footage; the player loads from youtube-nocookie.com only when clicked — and only
-    // when the page is served over http(s): opened from disk, YouTube refuses to play, "error 153").
+    // not the lab's own footage; the player loads from youtube-nocookie.com when this slide is shown and starts
+    // muted — add `autoplay: false` to load it only on click. It needs the page served over http(s): opened
+    // from disk, YouTube refuses to play, "error 153", so there the frame keeps its thumbnail).
     // TODO: swap in the lab's / your own demo video when you have one (drop it into xiaowu/, tools/optimize_videos.py --js xiaowu).
     media: {
       title: 'Video',

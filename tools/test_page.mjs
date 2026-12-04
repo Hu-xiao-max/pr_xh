@@ -79,11 +79,21 @@ check('current slide video has src, next slide too, two slides away not yet',
   (await ev(`!!document.querySelector("#${firstId} video").getAttribute("src")`)) &&
   (await ev('!!document.querySelector("#" + window.PAPERS[1].id + " video").getAttribute("src")')) &&
   !(await ev('!!document.querySelector("#" + window.PAPERS[2].id + " video").getAttribute("src")')));
-check('overview video on the paper slide is not autoplaying', await ev(`document.querySelector("#${firstId} video").paused`));
+const overview = () => ev(`(() => { const v = document.querySelector("#${firstId} video"); return { paused: v.paused, muted: v.muted, controls: v.controls, loop: v.loop }; })()`);
+const ov = await overview();
+check('the overview video starts by itself when its slide is shown: muted, with controls, no loop', !ov.paused && ov.muted && ov.controls && !ov.loop, JSON.stringify(ov));
+let playBtnGone = false;   // the button fades out once the first frames have arrived (a cold fetch takes a moment)
+for (let k = 0; k < 20 && !playBtnGone; k++) { playBtnGone = await ev(`getComputedStyle(document.querySelector("#${firstId} .vframe .vplay")).opacity === "0"`); if (!playBtnGone) await sleep(200); }
+check('once it plays, its play button is gone', playBtnGone);
+await ev(`document.querySelector("#${firstId} video").pause()`); await sleep(200);
+await ev('document.dispatchEvent(new Event("visibilitychange")); true'); await sleep(300);
+check('an overview video the viewer paused stays paused when the tab comes back', (await overview()).paused);
 await key(' '); await sleep(300);
 check('Space goes forward', (await active()) === await ev('window.PAPERS[1].id'));
 await key(' ', ', shiftKey: true'); await sleep(300);
 check('Shift+Space goes back', (await active()) === firstId);
+await sleep(900);
+check('coming back to the slide starts its overview video again', !(await overview()).paused);
 // the first paper with autoplay loop clips (its position shifts when a paper is inserted before it)
 const clipIdx = await ev('window.PAPERS.findIndex(p => p.media && p.media.clips && p.media.clips.length)');
 const clipDigit = String(clipIdx + 1);
@@ -91,6 +101,9 @@ await key(clipDigit); await sleep(1800);
 check(`digit ${clipDigit} jumps to paper ${clipDigit}`, (await active()) === await ev(`window.PAPERS[${clipIdx}].id`));
 const clips = await ev('[...document.querySelectorAll(".slide.is-active video[data-autoplay]")].map(v=>({src:!!v.getAttribute("src"),paused:v.paused,muted:v.muted,poster:!!v.poster}))');
 check('loop clips on the active slide autoplay muted with poster', clips.length > 0 && clips.every((c) => c.src && !c.paused && c.muted && c.poster), JSON.stringify(clips));
+check('only the current slide plays; slides passed over on the way never started their video',
+  (await ev('[...document.querySelectorAll(".slide:not(.is-active) video")].every(v => v.paused)')) &&
+  (await ev(`window.PAPERS.slice(2, ${clipIdx}).every(p => !document.querySelector("#" + p.id + " .vframe.has-played"))`)));
 await key('ArrowLeft'); await sleep(1300);
 check('← leaves the slide and its clips pause', await ev(`[...document.querySelectorAll("#" + window.PAPERS[${clipIdx}].id + " video")].every(v=>v.paused)`));
 await key('End'); await sleep(300);
@@ -194,15 +207,16 @@ console.log('YouTube embeds');
 const embedId = await ev('(window.PAPERS.find(p => p.media && [p.media.main].concat(p.media.clips || []).some(v => v && v.kind === "youtube")) || {}).id || ""');
 if (!embedId) console.log('  (no YouTube embed in the deck)');
 else {
+  check('no embedded player exists before its slide is shown', (await ev('document.querySelectorAll(".vframe.is-embed iframe").length')) === 0);
   await ev(`location.hash = '#/${embedId}'`); await sleep(1200);
-  check('embed frames show a thumbnail and a play button, no iframe before the click', (await ev(`document.querySelectorAll("#${embedId} .vframe.is-embed").length`)) > 0 && (await ev(`document.querySelectorAll("#${embedId} iframe").length`)) === 0 && (await ev(`[...document.querySelectorAll("#${embedId} .vframe.is-embed img")].every(i => i.getAttribute("src"))`)));
+  check('showing the slide loads the thumbnail and starts the player by itself, muted', (await ev(`document.querySelectorAll("#${embedId} .vframe.is-embed").length`)) > 0 && (await ev(`[...document.querySelectorAll("#${embedId} .vframe.is-embed img")].every(i => i.getAttribute("src"))`)) && (await ev(`(() => { const f = document.querySelector("#${embedId} .vframe.is-embed iframe"); return !!f && /youtube-nocookie\\.com\\/embed\\/.+autoplay=1.*mute=1/.test(f.src); })()`)));
   check('embed frames fit their cells (16:9 player at least 320 px wide, inside the viewport)', await ev(`[...document.querySelectorAll("#${embedId} .vframe.is-embed")].every(f => { const r = f.getBoundingClientRect(); return Math.min(r.width, r.height * 16 / 9) >= 320 && r.right <= 1280 && r.bottom <= 720; })`));
   await ev(`document.querySelector("#${embedId} .vframe.is-embed [data-expand]").click()`); await sleep(300);
   check('the expand button opens the embed large in the lightbox', (await ev('document.getElementById("fig-dialog").open')) && !(await ev('document.getElementById("fig-embed").hidden')) && /youtube-nocookie/.test(await ev('document.getElementById("fig-embed").src')));
   await ev('document.querySelector("#fig-dialog [data-close-dialog]").click()'); await sleep(200);
   check('closing the lightbox unloads the embedded player', await ev('document.getElementById("fig-embed").hidden && !/youtube/.test(document.getElementById("fig-embed").src)'));
   await ev(`document.querySelector("#${embedId} .vframe.is-embed [data-play]").click()`); await sleep(300);
-  check('clicking play creates the player iframe (youtube-nocookie, autoplay) and hides the thumbnail', await ev(`(() => { const f = document.querySelector("#${embedId} .vframe.is-embed iframe"); return !!f && /youtube-nocookie\\.com\\/embed\\/.+autoplay=1/.test(f.src) && getComputedStyle(f.parentElement.querySelector(".embed-poster")).display === "none"; })()`));
+  check('clicking play creates the player iframe (youtube-nocookie, autoplay, with sound) and hides the thumbnail', await ev(`(() => { const f = document.querySelector("#${embedId} .vframe.is-embed iframe"); return !!f && /youtube-nocookie\\.com\\/embed\\/.+autoplay=1/.test(f.src) && !/mute=1/.test(f.src) && getComputedStyle(f.parentElement.querySelector(".embed-poster")).display === "none"; })()`));
   await key('ArrowLeft'); await sleep(1300);
   check('leaving the slide removes the inline player', (await ev(`document.querySelectorAll("#${embedId} iframe").length`)) === 0);
 }
